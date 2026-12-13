@@ -1,0 +1,113 @@
+name: Telco Customer Churn - MLflow CI-CD
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "MLProject/**"
+      - "modelling/**"
+      - "preprocessing/processed/**"
+      - "requirements.txt"
+      - ".github/workflows/mlflow-cicd.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mlflow-cicd-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  train-build-push:
+    name: Train Model and Publish Docker Image
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    env:
+      MLFLOW_TRACKING_URI: sqlite:///${{ github.workspace }}/mlflow.db
+      MLFLOW_EXPERIMENT_NAME: Telco Customer Churn
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Validate Processed Dataset
+        run: |
+          test -s preprocessing/processed/train_processed.csv
+          test -s preprocessing/processed/test_processed.csv
+          python -c "from modelling.common import load_processed_data; load_processed_data()"
+
+      - name: Run MLflow Project
+        run: |
+          mlflow run ./MLProject \
+            --env-manager local \
+            --experiment-name "$MLFLOW_EXPERIMENT_NAME" \
+            --run-name "github-actions-baseline-$GITHUB_RUN_NUMBER"
+
+      - name: Select Best Baseline Model
+        run: |
+          python modelling/select_best_model.py
+          test -s modelling/reports/best_model_run_id.txt
+          echo "BEST_RUN_ID=$(cat modelling/reports/best_model_run_id.txt)" >> "$GITHUB_ENV"
+
+      - name: Upload MLflow and Evaluation Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: telco-churn-mlflow-artifacts-${{ github.run_number }}
+          path: |
+            mlflow.db
+            mlartifacts/
+            modelling/artifacts/
+            modelling/reports/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Validate Docker Hub Credentials
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if [ -z "$DOCKERHUB_USERNAME" ] || [ -z "$DOCKERHUB_TOKEN" ]; then
+            echo "::error::Add DOCKERHUB_USERNAME and DOCKERHUB_TOKEN in repository Actions secrets."
+            exit 1
+          fi
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build MLflow Serving Image
+        run: |
+          IMAGE_TAG="sha-${GITHUB_SHA::7}"
+          IMAGE_NAME="$DOCKERHUB_USERNAME/telco-customer-churn:$IMAGE_TAG"
+
+          mlflow models build-docker \
+            --model-uri "runs:/$BEST_RUN_ID/model" \
+            --name "$IMAGE_NAME" \
+            --env-manager local
+
+          docker tag "$IMAGE_NAME" "$DOCKERHUB_USERNAME/telco-customer-churn:latest"
+
+          echo "IMAGE_NAME=$IMAGE_NAME" >> "$GITHUB_ENV"
+
+      - name: Push Docker Image to Docker Hub
+        run: |
+          docker push "$IMAGE_NAME"
+          docker push "$DOCKERHUB_USERNAME/telco-customer-churn:latest"
