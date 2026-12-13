@@ -4,6 +4,6 @@ conda_env: conda.yaml
 
 entry_points:
   main:
-    command: "python run_baseline.py"
+    command: "python modelling.py"
   tuning:
     command: "python run_tuning.py"
