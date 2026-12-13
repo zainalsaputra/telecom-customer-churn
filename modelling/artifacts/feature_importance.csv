@@ -1,0 +1,46 @@
+feature,importance
+cat__Contract_Month-to-month,0.39042550800986975
+num__tenure,0.13858551277115427
+cat__InternetService_Fiber optic,0.09083312126391048
+num__TotalCharges,0.08188282178992914
+cat__OnlineSecurity_No,0.06884765251873215
+num__MonthlyCharges,0.06721041450777863
+cat__TechSupport_No,0.0478812389203578
+cat__PaymentMethod_Electronic check,0.041141155524461966
+cat__MultipleLines_No,0.011633570795824714
+cat__PaperlessBilling_No,0.010693323837740258
+cat__OnlineBackup_No,0.009182271072094308
+cat__PaperlessBilling_Yes,0.0081783268248511
+cat__Contract_Two year,0.007830095763987237
+cat__StreamingMovies_Yes,0.0061839188669251055
+num__SeniorCitizen,0.004891164838103128
+cat__StreamingTV_Yes,0.0018023040337625882
+cat__Contract_One year,0.0016903137535871826
+cat__Dependents_No,0.0015632030865974063
+cat__gender_Female,0.0014863497829173226
+cat__Dependents_Yes,0.0012390766916446437
+cat__TechSupport_Yes,0.001017487115153095
+cat__gender_Male,0.0009871997527127817
+cat__MultipleLines_No phone service,0.0009200237095119487
+cat__PaymentMethod_Bank transfer (automatic),0.0005635490798927287
+cat__StreamingMovies_No,0.0005588117264526238
+cat__OnlineBackup_Yes,0.00055290169221395
+cat__PaymentMethod_Credit card (automatic),0.0005031797902582046
+cat__StreamingTV_No,0.0004762743135134179
+cat__Partner_No,0.00033061697057742463
+cat__OnlineSecurity_Yes,0.00023320309287200747
+cat__PhoneService_No,0.00018756478777727143
+cat__Partner_Yes,0.0001732119378827269
+cat__PaymentMethod_Mailed check,0.0001506583216525678
+cat__InternetService_DSL,8.960420105637996e-05
+cat__PhoneService_Yes,7.43688542437062e-05
+cat__InternetService_No,0.0
+cat__OnlineSecurity_No internet service,0.0
+cat__TechSupport_No internet service,0.0
+cat__DeviceProtection_Yes,0.0
+cat__DeviceProtection_No internet service,0.0
+cat__DeviceProtection_No,0.0
+cat__OnlineBackup_No internet service,0.0
+cat__MultipleLines_Yes,0.0
+cat__StreamingMovies_No internet service,0.0
+cat__StreamingTV_No internet service,0.0
