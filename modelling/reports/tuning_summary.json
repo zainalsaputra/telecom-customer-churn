@@ -1,0 +1,19 @@
+{
+  "best_params": {
+    "class_weight": "balanced_subsample",
+    "max_depth": 8,
+    "max_features": "log2",
+    "min_samples_leaf": 1,
+    "min_samples_split": 6,
+    "n_estimators": 291
+  },
+  "best_cv_f1": 0.6351602875292832,
+  "holdout_metrics": {
+    "accuracy": 0.7572746628814763,
+    "precision": 0.5295202952029521,
+    "recall": 0.767379679144385,
+    "f1_score": 0.6266375545851528,
+    "roc_auc": 0.83951019142835
+  },
+  "run_id": "950405aa20d541e98a9e3758cbdc3657"
+}
