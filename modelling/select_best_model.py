@@ -1,9 +1,9 @@
-"""Select the best baseline MLflow run and persist its run ID."""
+
+"""Select the best baseline run and its MLflow 3 logged model."""
 
 from pathlib import Path
 
 import mlflow
-from mlflow.tracking import MlflowClient
 
 from common import ROOT, configure_mlflow
 
@@ -13,6 +13,7 @@ def main():
 
     experiment_name = "Telco Customer Churn"
     experiment = mlflow.get_experiment_by_name(experiment_name)
+
     if experiment is None:
         raise RuntimeError(
             f"MLflow experiment '{experiment_name}' was not found."
@@ -26,32 +27,45 @@ def main():
     )
 
     if runs.empty:
-        raise RuntimeError(
-            "No baseline MLflow runs with test_f1_score were found."
-        )
+        raise RuntimeError("No baseline MLflow runs were found.")
 
     best = runs.iloc[0]
     run_id = str(best["run_id"])
 
-    # Verify that sklearn autolog stored the model under the expected path.
-    artifacts = MlflowClient().list_artifacts(run_id)
-    artifact_paths = {item.path for item in artifacts}
-    if "model" not in artifact_paths:
+    # MLflow 3: retrieve models associated with the selected run.
+    logged_models = mlflow.search_logged_models(
+        experiment_ids=[experiment.experiment_id],
+        filter_string=f"source_run_id = '{run_id}'",
+        output_format="list",
+    )
+
+    ready_models = [
+        model for model in logged_models
+        if model.status == "READY"
+    ]
+
+    if not ready_models:
         raise RuntimeError(
-            f"Run {run_id} does not contain the expected 'model' artifact. "
-            f"Available artifacts: {sorted(artifact_paths)}"
+            f"No READY logged model found for run {run_id}."
         )
+
+    selected_model = ready_models[0]
+    model_id = selected_model.model_id
 
     report_dir = ROOT / "modelling" / "reports"
     report_dir.mkdir(parents=True, exist_ok=True)
+
     (report_dir / "best_model_run_id.txt").write_text(
-        run_id,
-        encoding="utf-8",
+        run_id, encoding="utf-8"
+    )
+    (report_dir / "best_model_id.txt").write_text(
+        model_id, encoding="utf-8"
     )
 
     print(
         "[BEST BASELINE] "
         f"run_id={run_id}, "
+        f"model_id={model_id}, "
         f"test_f1_score={float(best['metrics.test_f1_score']):.6f}"
     )
 
