@@ -2,7 +2,6 @@ pandas>=2.2,<3.0
 numpy>=1.26,<3.0
 scikit-learn>=1.6,<1.10
 mlflow>=3.1,<4.0
-dagshub>=0.6,<1.0
 matplotlib>=3.8,<4.0
 python-dotenv>=1.0,<2.0
 scipy>=1.12,<2.0
