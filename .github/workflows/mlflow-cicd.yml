@@ -62,8 +62,8 @@ jobs:
       - name: Select Best Baseline Model
         run: |
           python modelling/select_best_model.py
-          test -s modelling/reports/best_model_run_id.txt
-          echo "BEST_RUN_ID=$(cat modelling/reports/best_model_run_id.txt)" >> "$GITHUB_ENV"
+          test -s modelling/reports/best_model_id.txt
+          echo "BEST_MODEL_ID=$(cat modelling/reports/best_model_id.txt)" >> "$GITHUB_ENV"
 
       - name: Upload MLflow and Evaluation Artifacts
         if: always()
@@ -99,7 +99,7 @@ jobs:
           IMAGE_NAME="$DOCKERHUB_USERNAME/telco-customer-churn:$IMAGE_TAG"
 
           mlflow models build-docker \
-            --model-uri "runs:/$BEST_RUN_ID/model" \
+            --model-uri "models:/$BEST_MODEL_ID" \
             --name "$IMAGE_NAME" \
             --env-manager local
 
