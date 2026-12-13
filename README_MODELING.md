@@ -75,7 +75,7 @@ MLFLOW_EXPERIMENT_NAME=Telco Customer Churn
 RANDOM_STATE=42
 ```
 
-Jika owner/repo belum dikonfigurasi, kode memakai local MLflow pada `./mlruns`. Jika konfigurasi DagsHub tersedia, `dagshub.init(..., mlflow=True)` mengatur tracking remote dan autentikasi.
+Jika owner/repo belum dikonfigurasi, kode memakai tracking MLflow lokal berbasis SQLite pada `./mlflow.db`. Jika konfigurasi DagsHub tersedia, `dagshub.init(..., mlflow=True)` mengatur tracking remote dan autentikasi. `MLFLOW_TRACKING_URI` dapat digunakan untuk menentukan tracking URI kustom.
 
 ## 6. Jalankan dan verifikasi
 
