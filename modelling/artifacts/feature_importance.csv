@@ -1,46 +1,46 @@
 feature,importance
-cat__Contract_Month-to-month,0.1284091851735499
-num__tenure,0.11683502312678133
-num__TotalCharges,0.09111059216998636
-cat__Contract_Two year,0.07145955128994659
-cat__OnlineSecurity_No,0.06105985033025917
-cat__InternetService_Fiber optic,0.058672323742653576
-cat__TechSupport_No,0.055610535858665745
-num__MonthlyCharges,0.05506241776554208
-cat__PaymentMethod_Electronic check,0.04008796382152258
-cat__Contract_One year,0.025963561891218363
-cat__InternetService_DSL,0.021231668356402042
-cat__OnlineBackup_No,0.020621435486115135
-cat__TechSupport_Yes,0.015698902392831584
-cat__OnlineSecurity_Yes,0.014925418713749118
-cat__StreamingMovies_No internet service,0.013131060464822295
-cat__OnlineSecurity_No internet service,0.01280600935866971
-cat__InternetService_No,0.011895796166212433
-cat__PaperlessBilling_Yes,0.010920627301441346
-cat__DeviceProtection_No,0.010858649306579874
-cat__TechSupport_No internet service,0.00979495982674603
-cat__DeviceProtection_No internet service,0.009738135414876763
-cat__PaperlessBilling_No,0.009632758921548464
-cat__StreamingTV_No internet service,0.009254558463394845
-cat__OnlineBackup_Yes,0.007989144675777922
-cat__Dependents_Yes,0.007737517434775886
-cat__PaymentMethod_Credit card (automatic),0.007415304166881379
-cat__Dependents_No,0.007221644224699953
-cat__OnlineBackup_No internet service,0.006866320341451546
-cat__PaymentMethod_Bank transfer (automatic),0.00676824532151594
-num__SeniorCitizen,0.006476484044549287
-cat__Partner_Yes,0.0064534301311228335
-cat__StreamingMovies_Yes,0.00617033669828542
-cat__Partner_No,0.005939055452582411
-cat__StreamingMovies_No,0.005744113292339602
-cat__MultipleLines_Yes,0.005719897712755284
-cat__gender_Female,0.005486395182236056
-cat__MultipleLines_No,0.005472859303560624
-cat__StreamingTV_Yes,0.00532302877409021
-cat__gender_Male,0.005221017828878322
-cat__StreamingTV_No,0.005112364459133719
-cat__PaymentMethod_Mailed check,0.005056057444046952
-cat__DeviceProtection_Yes,0.0049749435148111944
-cat__MultipleLines_No phone service,0.002742429132455478
-cat__PhoneService_No,0.0026903140538977765
-cat__PhoneService_Yes,0.002638111466636883
+cat__Contract_Month-to-month,0.39042550800986975
+num__tenure,0.13858551277115427
+cat__InternetService_Fiber optic,0.09083312126391048
+num__TotalCharges,0.08188282178992914
+cat__OnlineSecurity_No,0.06884765251873215
+num__MonthlyCharges,0.06721041450777863
+cat__TechSupport_No,0.0478812389203578
+cat__PaymentMethod_Electronic check,0.041141155524461966
+cat__MultipleLines_No,0.011633570795824714
+cat__PaperlessBilling_No,0.010693323837740258
+cat__OnlineBackup_No,0.009182271072094308
+cat__PaperlessBilling_Yes,0.0081783268248511
+cat__Contract_Two year,0.007830095763987237
+cat__StreamingMovies_Yes,0.0061839188669251055
+num__SeniorCitizen,0.004891164838103128
+cat__StreamingTV_Yes,0.0018023040337625882
+cat__Contract_One year,0.0016903137535871826
+cat__Dependents_No,0.0015632030865974063
+cat__gender_Female,0.0014863497829173226
+cat__Dependents_Yes,0.0012390766916446437
+cat__TechSupport_Yes,0.001017487115153095
+cat__gender_Male,0.0009871997527127817
+cat__MultipleLines_No phone service,0.0009200237095119487
+cat__PaymentMethod_Bank transfer (automatic),0.0005635490798927287
+cat__StreamingMovies_No,0.0005588117264526238
+cat__OnlineBackup_Yes,0.00055290169221395
+cat__PaymentMethod_Credit card (automatic),0.0005031797902582046
+cat__StreamingTV_No,0.0004762743135134179
+cat__Partner_No,0.00033061697057742463
+cat__OnlineSecurity_Yes,0.00023320309287200747
+cat__PhoneService_No,0.00018756478777727143
+cat__Partner_Yes,0.0001732119378827269
+cat__PaymentMethod_Mailed check,0.0001506583216525678
+cat__InternetService_DSL,8.960420105637996e-05
+cat__PhoneService_Yes,7.43688542437062e-05
+cat__InternetService_No,0.0
+cat__OnlineSecurity_No internet service,0.0
+cat__TechSupport_No internet service,0.0
+cat__DeviceProtection_Yes,0.0
+cat__DeviceProtection_No internet service,0.0
+cat__DeviceProtection_No,0.0
+cat__OnlineBackup_No internet service,0.0
+cat__MultipleLines_Yes,0.0
+cat__StreamingMovies_No internet service,0.0
+cat__StreamingTV_No internet service,0.0
