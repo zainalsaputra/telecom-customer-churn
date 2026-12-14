@@ -136,7 +136,6 @@ async def predict(request: Request):
     started = time.perf_counter()
 
     try:
-        time.sleep(1.5)  # TEMPORARY LATENCY TEST
         response = requests.post(
             f"{MODEL_URL}/invocations",
             data=body,
