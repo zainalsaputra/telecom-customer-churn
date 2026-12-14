@@ -1,0 +1,112 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: telco-churn-grafana-alerts
+    folder: Telco Churn
+    interval: 30s
+    rules:
+      - uid: telco-model-down
+        title: Telco Churn Model Down
+        condition: C
+        data:
+          - refId: A
+            datasourceUid: PBFA97CFB590B2093
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: model_up
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              refId: B
+              expression: A
+              reducer: last
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: math
+              refId: C
+              expression: "$B == 0"
+        noDataState: NoData
+        execErrState: Alerting
+        for: 1m
+        labels:
+          severity: critical
+          component: model-serving
+        annotations:
+          summary: Telco churn model is unavailable
+          description: The model availability metric has been zero for at least 1 minute.
+
+      - uid: telco-high-inference-errors
+        title: Telco Churn High Inference Error Rate
+        condition: C
+        data:
+          - refId: A
+            datasourceUid: PBFA97CFB590B2093
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: sum(rate(inference_errors_total[5m])) / clamp_min(sum(rate(inference_requests_total[5m])), 0.001)
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              refId: B
+              expression: A
+              reducer: last
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: math
+              refId: C
+              expression: "$B > 0.05"
+        noDataState: NoData
+        execErrState: Alerting
+        for: 2m
+        labels:
+          severity: warning
+          component: inference
+        annotations:
+          summary: High inference error rate
+          description: The inference error rate has exceeded 5 percent for 2 minutes.
+
+      - uid: telco-high-inference-latency
+        title: Telco Churn High Inference Latency
+        condition: C
+        data:
+          - refId: A
+            datasourceUid: PBFA97CFB590B2093
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: histogram_quantile(0.95, sum by (le) (rate(inference_duration_seconds_bucket[5m])))
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              refId: B
+              expression: A
+              reducer: last
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: math
+              refId: C
+              expression: "$B > 1"
+        noDataState: NoData
+        execErrState: Alerting
+        for: 2m
+        labels:
+          severity: warning
+          component: inference
+        annotations:
+          summary: High inference latency
+          description: The 95th percentile inference latency has exceeded 1 second for 2 minutes.
