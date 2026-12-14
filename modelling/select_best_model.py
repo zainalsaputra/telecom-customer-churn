@@ -1,5 +1,4 @@
-
-"""Select the best baseline run and its MLflow 3 logged model."""
+"""Select the best baseline run by training-only OOF F1 and its MLflow model."""
 
 from pathlib import Path
 
@@ -19,20 +18,25 @@ def main():
             f"MLflow experiment '{experiment_name}' was not found."
         )
 
+    # Exclude historical runs that do not contain leakage-safe OOF metrics.
     runs = mlflow.search_runs(
         experiment_ids=[experiment.experiment_id],
-        filter_string="tags.stage = 'baseline'",
-        order_by=["metrics.test_f1_score DESC"],
+        filter_string=(
+            "tags.stage = 'baseline' AND metrics.cv_f1_score > 0"
+        ),
+        order_by=["metrics.cv_f1_score DESC"],
         max_results=1,
     )
 
     if runs.empty:
-        raise RuntimeError("No baseline MLflow runs were found.")
+        raise RuntimeError(
+            "No eligible baseline runs with cv_f1_score were found. "
+            "Run the updated MLflow Project first."
+        )
 
     best = runs.iloc[0]
     run_id = str(best["run_id"])
 
-    # MLflow 3: retrieve models associated with the selected run.
     logged_models = mlflow.search_logged_models(
         experiment_ids=[experiment.experiment_id],
         filter_string=f"source_run_id = '{run_id}'",
@@ -66,6 +70,8 @@ def main():
         "[BEST BASELINE] "
         f"run_id={run_id}, "
         f"model_id={model_id}, "
+        f"cv_f1_score={float(best['metrics.cv_f1_score']):.6f}, "
+        f"decision_threshold={float(best['params.decision_threshold']):.6f}, "
         f"test_f1_score={float(best['metrics.test_f1_score']):.6f}"
     )
 
