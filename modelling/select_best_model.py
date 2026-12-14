@@ -18,7 +18,7 @@ def main():
             f"MLflow experiment '{experiment_name}' was not found."
         )
 
-    # Exclude historical runs that do not contain leakage-safe OOF metrics.
+    # Exclude historical runs that do not contain training-only OOF metrics.
     runs = mlflow.search_runs(
         experiment_ids=[experiment.experiment_id],
         filter_string=(
