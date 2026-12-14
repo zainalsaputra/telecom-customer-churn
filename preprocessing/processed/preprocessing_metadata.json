@@ -1,5 +1,6 @@
 {
-  "source": "IBM Telco Customer Churn",
+  "dataset": "IBM Telco Customer Churn",
+  "source_url": "https://github.com/IBM/telco-customer-churn-on-icp4d/blob/master/data/Telco-Customer-Churn.csv",
   "target": "Churn",
   "target_mapping": {
     "No": 0,
@@ -7,13 +8,17 @@
   },
   "random_state": 42,
   "test_size": 0.2,
-  "numeric_features": [
+  "duplicate_rows_removed": 0,
+  "dropped_columns": [
+    "customerID"
+  ],
+  "numeric_features_before_transform": [
     "SeniorCitizen",
     "tenure",
     "MonthlyCharges",
     "TotalCharges"
   ],
-  "categorical_features": [
+  "categorical_features_before_transform": [
     "gender",
     "Partner",
     "Dependents",
@@ -76,9 +81,6 @@
     "cat__PaymentMethod_Credit card (automatic)",
     "cat__PaymentMethod_Electronic check",
     "cat__PaymentMethod_Mailed check"
-  ],
-  "dropped_columns": [
-    "customerID"
   ],
   "train_rows": 5634,
   "test_rows": 1409
