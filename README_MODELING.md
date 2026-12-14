@@ -44,7 +44,7 @@ Harus lolos validasi target `Churn` 0/1, fitur numerik, kolom train/test identik
 python modelling/modelling.py
 ```
 
-Melatih Logistic Regression, Random Forest, dan Gradient Boosting. `mlflow.sklearn.autolog()` merekam parameter, metrik training, model, signature, input example dan dataset metadata yang didukung versi MLflow. Evaluasi holdout mencatat `test_accuracy`, `test_precision`, `test_recall`, `test_f1_score`, `test_roc_auc`.
+Melatih Logistic Regression, Random Forest, dan Gradient Boosting. Sebelum model final di-fit, script menghitung prediksi out-of-fold dengan StratifiedKFold 5-fold pada data training, lalu memilih decision threshold yang memaksimalkan F1. Model yang dicatat MLflow adalah `FixedThresholdClassifier`, sehingga threshold tersebut ikut diterapkan saat serving. MLflow mencatat `decision_threshold`, `cv_f1_score`, metrik holdout (`test_accuracy`, `test_precision`, `test_recall`, `test_f1_score`, `test_roc_auc`), serta model dan artifacts. Pemilihan model otomatis memakai `cv_f1_score`; test set hanya untuk evaluasi akhir.
 
 ## 4. Hyperparameter tuning
 
@@ -89,5 +89,6 @@ Buka DagsHub → repository → Experiments. Verifikasi experiment `Telco Custom
 ## Catatan penting
 
 - `Churn=1` adalah kelas pelanggan churn. Perhatikan recall dan F1, jangan hanya accuracy.
-- Jangan memilih parameter berdasarkan test set. Gunakan CV F1 dari training.
+- Jangan memilih model atau threshold berdasarkan test set. Baseline memakai OOF F1 dari training untuk memilih kandidat dan threshold; test set hanya digunakan untuk evaluasi akhir.
+- Threshold OOF pada script MLflow dikalibrasi dari fitur processed yang preprocessing-nya telah di-fit pada seluruh training split. Untuk evaluasi cross-validation yang sepenuhnya bebas preprocessing leakage, gunakan Pipeline preprocessing + estimator seperti pada notebook eksperimen manual.
 - Dataset processed berisi fitur yang sudah di-encode dan di-scale. Untuk tahap deployment, simpan fitted preprocessing transformer dan gunakan transformer yang sama untuk data mentah baru; jangan fit ulang scaler/encoder saat inference.
