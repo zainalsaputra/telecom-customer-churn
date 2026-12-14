@@ -24,6 +24,9 @@ mlflow.db
 mlflow.db-shm
 mlflow.db-wal
 
+# Grafana
+grafana-backup.db
+
 # IDE
 .vscode/
 .idea/
