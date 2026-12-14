@@ -156,7 +156,7 @@ def main():
     report_dir = MODEL_DIR / "reports"
     report_dir.mkdir(parents=True, exist_ok=True)
     comparison = pd.DataFrame(results).sort_values(
-        ["cv_f1_score", "test_f1_score"] if "test_f1_score" in results[0] else ["cv_f1_score"],
+        "cv_f1_score",
         ascending=False,
     )
     comparison.to_csv(
