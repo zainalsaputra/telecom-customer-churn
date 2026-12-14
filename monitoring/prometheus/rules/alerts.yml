@@ -1,0 +1,41 @@
+
+groups:
+  - name: telco-churn-alerts
+    rules:
+      - alert: ModelDown
+        expr: model_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Telco churn model is unavailable"
+          description: "MLflow model serving has been unavailable for at least 1 minute."
+
+      - alert: HighInferenceErrorRate
+        expr: |
+          (
+            sum(rate(inference_errors_total[5m]))
+            /
+            clamp_min(sum(rate(inference_requests_total[5m])), 0.001)
+          ) > 0.05
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High inference error rate"
+          description: "Inference error rate has exceeded 5% for 2 minutes."
+
+      - alert: HighInferenceLatency
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (
+              rate(inference_duration_seconds_bucket[5m])
+            )
+          ) > 1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High inference latency"
+          description: "95th percentile inference latency has exceeded 1 second for 2 minutes."
