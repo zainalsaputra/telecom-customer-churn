@@ -28,8 +28,8 @@ Expected containers:
 |---|---|---:|
 | `telco-churn-model` | MLflow model serving | Not published |
 | `telco-churn-gateway` | FastAPI gateway | 8000 |
-| `telco-churn-prometheus` | Metrics and alert evaluation | 9090 |
-| `telco-churn-grafana` | Dashboard | 3000 |
+| `telco-churn-prometheus` | Metrics and Prometheus rule evaluation | 9090 |
+| `telco-churn-grafana` | Dashboard and Grafana-managed alerting | 3000 |
 
 The gateway depends on the model health check. Prometheus depends on a healthy gateway.
 
@@ -47,40 +47,24 @@ Open the interfaces:
 - Gateway health: http://localhost:8000/health
 - Gateway metrics: http://localhost:8000/metrics
 - Prometheus: http://localhost:9090
+- Prometheus alerts: http://localhost:9090/alerts
 - Grafana: http://localhost:3000
 - Grafana dashboard: http://localhost:3000/d/zainalsaputra/zainalsaputra
+- Grafana alert rules: http://localhost:3000/alerting/list
 
 The local Compose file sets the Grafana username to `admin` and a development password through `GF_SECURITY_ADMIN_PASSWORD`. Treat this as a local-only configuration and rotate it before sharing the environment.
 
 ## Send a test inference request
 
-The gateway expects the model's MLflow-compatible `dataframe_split` request format. The following example uses the processed test dataset from the repository and sends one row:
+The gateway expects the model's MLflow-compatible `dataframe_split` request format. The repository includes a batch smoke-test script:
 
-```python
-import pandas as pd
-import requests
-
-df = pd.read_csv("preprocessing/processed/test_processed.csv")
-X = df.drop(columns=["Churn"])
-
-payload = {
-    "dataframe_split": {
-        "columns": X.columns.tolist(),
-        "data": [X.iloc[0].tolist()],
-    }
-}
-
-response = requests.post(
-    "http://localhost:8000/invocations",
-    json=payload,
-    timeout=60,
-)
-print(response.status_code)
-print(response.text)
-response.raise_for_status()
+```bash
+pip install pandas requests
+python monitoring/Inference.py
+python monitoring/Inference.py --rows 40
 ```
 
-Run this script in the Conda environment where pandas and requests are installed. A successful request should return HTTP 200 with a prediction response.
+The script reads the processed test data, sends a balanced sample to the gateway, and verifies that the prediction count matches the submitted row count. Its subset accuracy is diagnostic only; use the MLflow holdout evaluation as the official model evaluation.
 
 ## Metrics reference
 
@@ -99,31 +83,41 @@ Run this script in the Conda environment where pandas and requests are installed
 
 ## Alert rules
 
-Rules are defined in `monitoring/prometheus/rules/alerts.yml`.
+The project provisions the same three operational conditions in two places for demonstration and independent validation:
 
-| Alert | Expression intent | Hold duration |
+1. **Prometheus rules** in `monitoring/prometheus/rules/alerts.yml`, evaluated by Prometheus and visible at http://localhost:9090/alerts.
+2. **Grafana-managed alert rules** in `monitoring/grafana/provisioning/alerting/alert-rules.yml`, provisioned at Grafana startup and visible at http://localhost:3000/alerting/list.
+
+| Alert | Condition | Hold duration |
 |---|---|---:|
-| `ModelDown` | Model availability gauge is zero | 1m |
-| `HighInferenceErrorRate` | Error rate exceeds 5%, calculated from a 5-minute rate window | 2m |
-| `HighInferenceLatency` | P95 inference latency exceeds 1 second, calculated from a 5-minute histogram rate window | 2m |
+| `Telco Churn Model Down` | `model_up == 0` | 1m |
+| `Telco Churn High Inference Error Rate` | Error rate exceeds 5% over a 5-minute rate window | 2m |
+| `Telco Churn High Inference Latency` | P95 inference latency exceeds 1 second over a 5-minute histogram rate window | 2m |
 
-### Inspect active alerts
+Grafana provisioning is mounted read-only from the repository. Provisioned rules are managed from their YAML file; edit the file and restart Grafana to apply changes.
 
-Open Prometheus at http://localhost:9090/alerts or query its API:
+### Apply Grafana alert provisioning
+
+After pulling the latest repository changes:
 
 ```bash
-curl -s http://localhost:9090/api/v1/alerts
+docker compose -f monitoring/docker-compose.yml up -d --force-recreate grafana
+docker compose -f monitoring/docker-compose.yml logs --tail=100 grafana
 ```
 
-### Validation scenarios performed
+Open Grafana Alerting → Alert rules. Confirm the folder **Telco Churn** contains the three rules above. Their initial state may be Normal, Pending, or No data depending on available metrics and evaluation timing.
 
-The following tests were performed during project validation:
+### Validate Grafana alert firing and recovery
 
-1. **Model availability:** stop the model container and wait for the configured alert hold period; verify `ModelDown` fires. Start the model again and verify recovery.
-2. **Inference errors:** send invalid inference payloads to increase the error rate above the threshold; verify `HighInferenceErrorRate` fires. Send valid requests and wait for the rolling window and hold period to recover.
-3. **Inference latency:** temporarily introduce a 1.5-second delay in the gateway inference path, rebuild the gateway, and send repeated valid requests; verify `HighInferenceLatency` fires. Restore the original gateway source, rebuild, and wait for the 5-minute rate window to clear.
+Use the same controlled scenarios as the Prometheus tests, then inspect the Grafana alert rule state:
 
-All three alert scenarios and their recovery behavior were confirmed during development. The temporary latency injection was removed after testing. Alertmanager notification delivery is not configured.
+1. **Model availability:** stop the model container and wait at least 1 minute after the gateway reports `model_up=0`. Confirm **Telco Churn Model Down** fires. Restart the model and confirm recovery.
+2. **Inference errors:** send invalid inference payloads repeatedly until the 5-minute error rate exceeds 5%. Maintain the condition for 2 minutes, confirm **Telco Churn High Inference Error Rate** fires, then send valid requests and allow the rolling window to recover.
+3. **Inference latency:** temporarily introduce a controlled delay in the gateway inference path, rebuild the gateway, and send repeated valid requests until P95 exceeds 1 second for 2 minutes. Confirm **Telco Churn High Inference Latency** fires. Restore the original source, rebuild, and wait for recovery.
+
+The three Prometheus rule scenarios were previously tested and their firing/recovery behavior was confirmed. Grafana-managed rules are now provisioned separately; capture their firing and recovery states in the Grafana UI before claiming Grafana alerting validation complete.
+
+No notification contact point or external email/webhook delivery is configured. The current implementation demonstrates rule evaluation and state transitions in Grafana.
 
 ## Stop services
 
