@@ -5,7 +5,7 @@ Paket ini menambahkan baseline modeling, hyperparameter tuning, dan MLflow/DagsH
 ## Struktur repository tujuan
 
 ```text
-Eksperimen_SML_Zainal-Saputra/
+telecom-customer-churn/
 ├── .env
 ├── requirements.txt
 ├── raw_dataset/
