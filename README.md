@@ -97,6 +97,10 @@ Prometheus loads alert rules from `monitoring/prometheus/rules/alerts.yml`.
 
 All three rules were manually exercised during development, including recovery after the simulated failure condition was removed. Alertmanager delivery/notification routing is not configured as part of the current local stack.
 
+## Dicoding submission package
+
+The accompanying Dicoding submission package, including evidence screenshots and supporting files, is maintained in the [SMSML_Zainal-Saputra repository](https://github.com/zainalsaputra/SMSML_Zainal-Saputra).
+
 ## Repository areas
 
 - `preprocessing/` — data preparation outputs and preprocessing workflow.
