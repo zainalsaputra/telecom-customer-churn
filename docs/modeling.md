@@ -1,6 +1,6 @@
-# Telco Customer Churn — MLflow Modeling
+# Modeling Guide (MLflow)
 
-Paket ini menambahkan baseline modeling, hyperparameter tuning, dan MLflow/DagsHub tracking.
+Baseline modeling, hyperparameter tuning, and MLflow/DagsHub tracking. See the [README](../README.md) for the project overview.
 
 ## Struktur repository tujuan
 
