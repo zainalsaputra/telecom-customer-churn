@@ -1,6 +1,6 @@
-# Telco Customer Churn — MLflow Modeling
+# Modeling Guide (MLflow)
 
-Paket ini menambahkan baseline modeling, hyperparameter tuning, dan MLflow/DagsHub tracking.
+Baseline modeling, hyperparameter tuning, and MLflow tracking. See the [README](../README.md) for the project overview.
 
 ## Struktur repository tujuan
 
@@ -52,30 +52,13 @@ Melatih Logistic Regression, Random Forest, dan Gradient Boosting. Sebelum model
 python modelling/modelling_tuning.py
 ```
 
-RandomizedSearchCV memakai Random Forest, StratifiedKFold 5 folds, 15 iterasi, dan scoring F1. Parameter dipilih hanya dari training data. Test set hanya untuk evaluasi akhir. Autolog merekam estimator/search; script melakukan manual logging parameter terbaik, CV F1, dan holdout metrics.
+RandomizedSearchCV memakai Random Forest, StratifiedKFold 5 folds, 15 iterasi, dan scoring F1. Parameter dipilih hanya dari training data. Test set hanya untuk evaluasi akhir. Seluruh pencatatan dilakukan manual (tanpa autolog): parameter terbaik, CV F1, metrik training dan holdout, model beserta signature dan input example (`model/`), `estimator.html`, `metric_info.json`, dan confusion matrix training.
 
 Artifacts tambahan: confusion matrix PNG, classification report JSON, test metrics JSON, CV results CSV, tuning summary JSON, dan feature importance CSV jika model mendukungnya.
 
-## 5. DagsHub
+## 5. Tracking
 
-1. Buat repository di https://dagshub.com/.
-2. Buat token di https://dagshub.com/user/settings/tokens.
-3. Copy `.env.example` menjadi `.env` di root repository.
-4. Isi owner dan nama repository DagsHub yang benar. Jangan mengasumsikan username DagsHub sama dengan GitHub.
-5. Isi `DAGSHUB_TOKEN` dengan token akses.
-6. Jangan commit `.env`.
-
-Contoh `.env`:
-
-```dotenv
-DAGSHUB_REPO_OWNER=username_dagshub
-DAGSHUB_REPO_NAME=nama_repo_dagshub
-DAGSHUB_TOKEN=token_rahasia
-MLFLOW_EXPERIMENT_NAME=Telco Customer Churn
-RANDOM_STATE=42
-```
-
-Jika owner/repo belum dikonfigurasi, kode memakai tracking MLflow lokal berbasis SQLite pada `./mlflow.db`. Jika konfigurasi DagsHub tersedia, `dagshub.init(..., mlflow=True)` mengatur tracking remote dan autentikasi. `MLFLOW_TRACKING_URI` dapat digunakan untuk menentukan tracking URI kustom.
+Secara default MLflow memakai SQLite lokal pada `./mlflow.db`. Untuk memakai tracking server sendiri, salin `.env.example` menjadi `.env` lalu isi `MLFLOW_TRACKING_URI`. Jangan commit `.env`.
 
 ## 6. Jalankan dan verifikasi
 
@@ -84,7 +67,7 @@ python modelling/modelling.py
 python modelling/modelling_tuning.py
 ```
 
-Buka DagsHub → repository → Experiments. Verifikasi experiment `Telco Customer Churn`, baseline runs, tuning run, parameters, metrics, model, dan artifacts.
+Jalankan `mlflow ui --backend-store-uri sqlite:///mlflow.db`, lalu buka Experiments. Verifikasi experiment `Telco Customer Churn`, baseline runs, tuning run, parameters, metrics, model, dan artifacts.
 
 ## Catatan penting
 

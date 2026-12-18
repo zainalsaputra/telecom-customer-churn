@@ -36,7 +36,7 @@ The generated processed datasets are stored in `preprocessing/processed/`.
 
 Multiple classification experiments are tracked with MLflow. The project history records three tracked model experiments. MLflow is used to retain experiment/run information and support model packaging and serving.
 
-The project uses local MLflow workflows. DagsHub model registration was not used in the completed workflow.
+The project tracks experiments with a local MLflow store (SQLite).
 
 ### Model serving
 

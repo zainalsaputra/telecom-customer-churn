@@ -1,7 +1,7 @@
 {
   "id": null,
-  "uid": "zainalsaputra",
-  "title": "zainalsaputra",
+  "uid": "dashboard-zainalsaputra",
+  "title": "dashboard-zainalsaputra",
   "description": "Telecom Customer Churn Prediction - Model Monitoring",
   "tags": ["machine-learning", "telecom-churn", "monitoring"],
   "timezone": "browser",

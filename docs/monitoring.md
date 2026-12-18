@@ -49,7 +49,7 @@ Open the interfaces:
 - Prometheus: http://localhost:9090
 - Prometheus alerts: http://localhost:9090/alerts
 - Grafana: http://localhost:3000
-- Grafana dashboard: http://localhost:3000/d/zainalsaputra/zainalsaputra
+- Grafana dashboard: http://localhost:3000/d/dashboard-zainalsaputra/dashboard-zainalsaputra
 - Grafana alert rules: http://localhost:3000/alerting/list
 
 The local Compose file sets the Grafana username to `admin` and a development password through `GF_SECURITY_ADMIN_PASSWORD`. Treat this as a local-only configuration and rotate it before sharing the environment.
