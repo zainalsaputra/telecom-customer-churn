@@ -2,7 +2,7 @@
 Automated preprocessing - IBM Telco Customer Churn
 ===================================================
 Expected project structure:
-Eksperimen_SML_Zainal-Saputra/
+telecom-customer-churn/
 ├── raw_dataset/
 │   └── Telco-Customer-Churn.csv
 └── preprocessing/

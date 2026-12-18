@@ -138,13 +138,6 @@ Prometheus loads alert rules from `monitoring/prometheus/rules/alerts.yml`.
 
 All three rules were manually exercised during development, including recovery after the simulated failure condition was removed. Alertmanager delivery/notification routing is not configured as part of the current local stack.
 
-## Related repositories
-
-This project is the experiment workspace. The cleaned deliverables for the Dicoding *Membangun Sistem Machine Learning* course live in separate repositories:
-
-- [Eksperimen_SML_Zainal-Saputra](https://github.com/zainalsaputra/Eksperimen_SML_Zainal-Saputra): experiment and automated preprocessing.
-- [Workflow-CI](https://github.com/zainalsaputra/Workflow-CI): MLflow Project and CI pipeline.
-
 ## Reproducibility notes
 
 - The monitoring stack needs Docker Engine with the Compose plugin.
