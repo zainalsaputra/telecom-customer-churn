@@ -144,6 +144,7 @@ def main():
                 probability,
                 X_train.columns.tolist(),
                 threshold_model,
+                local_artifact_dir=MODEL_DIR / "artifacts" / "baseline",
             )
             results.append({
                 "model": name,
